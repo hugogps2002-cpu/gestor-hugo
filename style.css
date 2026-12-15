@@ -36,10 +36,47 @@ button {
   cursor: pointer;
 }
 
-/* Lista de tareas */
-#lista-tareas {
+/* Pestañas para cambiar de vista */
+.pestanas {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid #ddd;
+}
+
+.pestana {
+  background: none;
+  color: #555;
+  border-radius: 6px 6px 0 0;
+}
+
+.pestana.activa {
+  background: #3b6fd8;
+  color: white;
+}
+
+/* Secciones de la vista "Hoy / Esta semana" */
+.seccion h2,
+.seccion summary {
+  font-size: 1.05em;
+  margin: 20px 0 8px;
+  color: #333;
+}
+
+.seccion summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.seccion-atrasadas h2 {
+  color: #b02a2a;
+}
+
+/* Listas de tareas (en las dos vistas) */
+.lista {
   list-style: none;
   padding: 0;
+  margin: 0;
 }
 
 .tarea {
@@ -88,6 +125,7 @@ button {
   color: #b02a2a;
 }
 
-#vacio {
+/* Mensajes como "No hay tareas" o "Nada pendiente" */
+.mensaje {
   color: #888;
 }

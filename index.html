@@ -10,7 +10,7 @@
   <main>
     <h1>Gestor Hugo</h1>
 
-    <!-- Formulario para crear una tarea nueva -->
+    <!-- Formulario para crear una tarea nueva (común a las dos vistas) -->
     <form id="form-tarea">
       <input type="text" id="titulo" placeholder="Título de la tarea" required>
       <input type="date" id="fecha" required>
@@ -18,9 +18,23 @@
       <button type="submit">Añadir</button>
     </form>
 
-    <!-- Aquí app.js dibuja las tareas -->
-    <ul id="lista-tareas"></ul>
-    <p id="vacio">No hay tareas todavía.</p>
+    <!-- Pestañas para cambiar de vista. data-vista indica qué sección muestran -->
+    <nav class="pestanas">
+      <button type="button" class="pestana activa" data-vista="vista-semana">Hoy / Esta semana</button>
+      <button type="button" class="pestana" data-vista="vista-todas">Todas</button>
+    </nav>
+
+    <!-- Vista principal: tareas pendientes agrupadas por secciones (las crea app.js) -->
+    <section id="vista-semana" class="vista">
+      <div id="secciones"></div>
+      <p id="nada-pendiente" class="mensaje">Nada pendiente, bien hecho 🎉</p>
+    </section>
+
+    <!-- Vista "Todas": la lista completa del paso 1, incluidas las completadas -->
+    <section id="vista-todas" class="vista" hidden>
+      <ul id="lista-tareas" class="lista"></ul>
+      <p id="vacio" class="mensaje">No hay tareas todavía.</p>
+    </section>
   </main>
 
   <!-- El script va al final para que el HTML ya exista cuando se ejecute -->

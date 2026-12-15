@@ -14,6 +14,13 @@ Planificador de estudios web personal para Hugo, estudiante de Ingeniería Infor
 ## Estado actual
 
 - **Paso 1 (hecho):** lista de tareas con título, fecha límite y asignatura; marcar como completada (tachada, otro color); borrar; persistencia en `localStorage` (clave `gestor-hugo-tareas`); tareas atrasadas (fecha pasada y sin completar) resaltadas en rojo.
+- **Paso 2 (hecho):** vista principal "Hoy / Esta semana" con las tareas pendientes agrupadas (Atrasadas, Hoy, Mañana, Resto de esta semana, Más adelante plegada), ordenadas por fecha; secciones vacías ocultas; mensaje si no hay nada pendiente. Pestaña "Todas" con la lista completa del paso 1. La semana va de lunes a domingo.
+
+## Estructura de app.js
+
+- Un único array `tareas` es la fuente de verdad. Cada acción sigue el patrón: cambiar el array → `guardar()` → `pintar()`.
+- `pintar()` redibuja las dos vistas (`pintarSemana()` y `pintarTodas()`); ambas usan `crearElementoTarea()`.
+- Las fechas se manejan como texto `"AAAA-MM-DD"` en hora local y se comparan directamente.
 
 ## Cómo probarlo
 
