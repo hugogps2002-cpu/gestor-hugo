@@ -4,7 +4,7 @@
 
 // Versión de la caché. Súbela (v2, v3...) si añades, quitas o renombras archivos de la lista.
 // Al cambiarla, el navegador instala este service worker de nuevo y borra la caché vieja.
-const CACHE = "al-dia-v2";
+const CACHE = "al-dia-v3";
 
 // Archivos de la app (rutas relativas: la web vive en una subcarpeta de GitHub Pages)
 const ARCHIVOS = [
@@ -22,7 +22,9 @@ const ARCHIVOS = [
 
 // Al instalarse: descarga y guarda todos los archivos
 self.addEventListener("install", (evento) => {
-  evento.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ARCHIVOS)));
+  // cache: "reload" → descarga de GitHub, sin usar copias viejas guardadas por el navegador
+  const peticiones = ARCHIVOS.map((archivo) => new Request(archivo, { cache: "reload" }));
+  evento.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(peticiones)));
   self.skipWaiting(); // activarse ya, sin esperar a que se cierren las pestañas abiertas
 });
 
@@ -43,7 +45,9 @@ self.addEventListener("fetch", (evento) => {
   if (evento.request.method !== "GET") return;
 
   evento.respondWith(
-    fetch(evento.request)
+    // cache: "no-cache" → pregunta siempre a GitHub si hay versión nueva
+    // (sin esto, el navegador podía usar su copia hasta 10 minutos)
+    fetch(evento.request.url, { cache: "no-cache" })
       .then((respuesta) => {
         // Guardamos una copia de lo descargado para la próxima vez sin conexión
         if (respuesta.ok && new URL(evento.request.url).origin === location.origin) {

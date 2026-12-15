@@ -5,6 +5,7 @@ const CLAVE = "gestor-hugo-tareas";
 const form = document.getElementById("form-tarea");
 const inputTitulo = document.getElementById("titulo");
 const inputFecha = document.getElementById("fecha");
+const campoFecha = document.querySelector(".campo-fecha"); // caja del campo de fecha
 const inputAsignatura = document.getElementById("asignatura");
 const inputDificultad = document.getElementById("dificultad");
 const inputHoras = document.getElementById("horas");
@@ -492,6 +493,7 @@ function empezarEdicion(id) {
   inputAsignatura.value = tarea.asignatura;
   inputDificultad.value = tarea.dificultad ?? ""; // null → opción vacía
   inputHoras.value = tarea.horas ?? "";
+  marcarFechaVacia();
   botonGuardar.textContent = "Guardar cambios";
   botonCancelar.hidden = false;
   form.classList.add("editando");
@@ -505,6 +507,7 @@ function empezarEdicion(id) {
 function salirDeEdicion() {
   idEditando = null;
   form.reset();
+  marcarFechaVacia();
   botonGuardar.textContent = "Añadir";
   botonCancelar.hidden = true;
   form.classList.remove("editando");
@@ -528,8 +531,20 @@ form.addEventListener("submit", (evento) => {
     editarTarea(id, datos);
   }
   form.reset();
+  marcarFechaVacia();
   inputTitulo.focus();
 });
+
+// El campo de fecha no admite placeholder, y Safari en iPhone lo deja en blanco.
+// Marcamos su caja con la clase "vacia" para que el CSS escriba "Fecha límite" encima.
+function marcarFechaVacia() {
+  campoFecha.classList.toggle("vacia", inputFecha.value === "");
+}
+
+// Al elegir o borrar una fecha, actualizamos la marca
+inputFecha.addEventListener("input", marcarFechaVacia);
+inputFecha.addEventListener("change", marcarFechaVacia);
+marcarFechaVacia(); // al abrir la página está vacío
 
 // --- Copia de seguridad (exportar / importar) ---
 

@@ -302,21 +302,24 @@ h1 span {
   min-width: 0;
 }
 
-/* Safari en iPhone no muestra nada en un campo de fecha vacío (Chrome sí pone dd/mm/aaaa).
-   @supports (-webkit-touch-callout: none) solo se cumple en iPhone/iPad, y ahí escribimos
-   "Fecha límite" encima mientras esté vacío. Como el campo es obligatorio (required),
-   vacío = :invalid; en cuanto se elige una fecha deja de serlo y el texto desaparece.
+/* Texto de ejemplo del campo de fecha. Los campos de fecha no admiten placeholder
+   y Safari en iPhone los deja en blanco, así que lo escribimos desde aquí.
+   app.js pone la clase "vacia" cuando no hay fecha. Mientras se está tocando el campo
+   (:focus-within) se quita, para que se vea el selector de fecha normal.
    pointer-events: none hace que el toque llegue al campo de debajo. */
-@supports (-webkit-touch-callout: none) {
-  .campo-fecha:has(input:invalid)::before {
-    content: "Fecha límite";
-    position: absolute;
-    left: 13px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--texto-tenue);
-    pointer-events: none;
-  }
+.campo-fecha.vacia:not(:focus-within)::before {
+  content: "Fecha límite";
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--texto-tenue);
+  pointer-events: none;
+}
+
+/* En Chrome escondemos su "dd/mm/aaaa" para que no se mezcle con "Fecha límite" */
+.campo-fecha.vacia:not(:focus-within) input::-webkit-datetime-edit {
+  color: transparent;
 }
 
 #form-tarea input:focus,
