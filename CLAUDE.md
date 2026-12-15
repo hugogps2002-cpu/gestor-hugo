@@ -26,6 +26,13 @@ Planificador de estudios web personal para Hugo, estudiante de Ingeniería Infor
 - `pintar()` redibuja todas las vistas (`pintarSemana()`, `pintarCalendario()` y `pintarTodas()`); las listas usan `crearElementoTarea()`.
 - Las fechas se manejan como texto `"AAAA-MM-DD"` en hora local y se comparan directamente. Para pasar de Date a texto usar `aTexto()`, y de texto a Date `desdeTexto()`. Nunca `toISOString()` ni `new Date("AAAA-MM-DD")`, que usan UTC y desfasan un día.
 
+## Publicación
+
+- La web está publicada con GitHub Pages desde la rama `main` (carpeta raíz): https://hugogps2002-cpu.github.io/gestor-hugo/
+- El repositorio es público. Para actualizar la web basta con hacer commit y `git push` a `main`; se republica sola en 1-2 minutos.
+- Los commits usan el email privado de GitHub (`...@users.noreply.github.com`), configurado en este repositorio. No usar el email personal ni el de la universidad.
+- `.gitignore` excluye los `.json` (copias exportadas con tareas reales): nunca subirlos.
+
 ## Cómo probarlo
 
 Abrir `index.html` directamente en el navegador (doble clic). No hace falta servidor.

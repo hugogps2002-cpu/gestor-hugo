@@ -788,7 +788,12 @@ h1 span {
   #form-tarea {
     grid-column: 1;
     grid-row: 1;
+    grid-template-columns: 1fr; /* en la columna estrecha, un campo por fila */
     margin-bottom: 0;
+  }
+
+  #form-tarea.editando #boton-guardar {
+    grid-column: 1 / -1;
   }
 
   .vista {
