@@ -290,6 +290,35 @@ h1 span {
   text-align: left;
 }
 
+/* Textos de ejemplo de los campos, todos del mismo color */
+#form-tarea ::placeholder {
+  color: var(--texto-tenue);
+  opacity: 1;
+}
+
+/* Caja del campo de fecha: sirve para colocar encima el texto de ejemplo */
+.campo-fecha {
+  position: relative;
+  min-width: 0;
+}
+
+/* Safari en iPhone no muestra nada en un campo de fecha vacío (Chrome sí pone dd/mm/aaaa).
+   @supports (-webkit-touch-callout: none) solo se cumple en iPhone/iPad, y ahí escribimos
+   "Fecha límite" encima mientras esté vacío. Como el campo es obligatorio (required),
+   vacío = :invalid; en cuanto se elige una fecha deja de serlo y el texto desaparece.
+   pointer-events: none hace que el toque llegue al campo de debajo. */
+@supports (-webkit-touch-callout: none) {
+  .campo-fecha:has(input:invalid)::before {
+    content: "Fecha límite";
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--texto-tenue);
+    pointer-events: none;
+  }
+}
+
 #form-tarea input:focus,
 #form-tarea select:focus {
   border-color: var(--primario);

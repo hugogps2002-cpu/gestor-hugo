@@ -48,7 +48,8 @@
     <!-- Formulario para crear o editar una tarea (común a todas las vistas) -->
     <form id="form-tarea">
       <input type="text" id="titulo" placeholder="Título de la tarea" required>
-      <input type="date" id="fecha" required>
+      <!-- El span permite mostrar "Fecha límite" como texto de ejemplo en iPhone (ver style.css) -->
+      <span class="campo-fecha"><input type="date" id="fecha" required></span>
       <input type="text" id="asignatura" placeholder="Asignatura" required>
       <!-- Campos opcionales: dificultad (1-5) y tiempo estimado en horas -->
       <select id="dificultad" aria-label="Dificultad">
