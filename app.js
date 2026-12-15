@@ -116,8 +116,9 @@ function estaAtrasada(tarea) {
 // --- Dificultad y horas ---
 
 // Texto de las horas: 2 → "2 h", 1.5 → "1.5 h"
+// (\u00A0 es un espacio que no se parte: el número y la "h" quedan siempre juntos)
 function textoHoras(horas) {
-  return `${horas} h`;
+  return `${horas}\u00A0h`;
 }
 
 // Crea los 5 puntos de dificultad (por ejemplo ●●●○○), con color según el nivel:
@@ -602,7 +603,7 @@ function problemaEnTarea(t) {
 // Devuelve el texto del error para el usuario, o null si es válido.
 function errorEnCopia(datos) {
   if (typeof datos !== "object" || datos === null || datos.app !== "gestor-hugo") {
-    return "Este archivo no es una copia de seguridad de Gestor Hugo.";
+    return "Este archivo no es una copia de seguridad de Al Día.";
   }
   if (datos.version !== VERSION_DATOS) {
     return `La versión del archivo (${datos.version}) no es compatible con esta aplicación.`;

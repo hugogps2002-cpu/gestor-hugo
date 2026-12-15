@@ -1,161 +1,512 @@
-/* Estilos generales */
+/* =========================================================
+   Al Día - estilos
+   Móvil primero: las reglas base son para pantallas pequeñas
+   y los @media (min-width: ...) añaden cambios para pantallas grandes.
+   ========================================================= */
+
+/* --- Colores en variables ---
+   Toda la paleta está aquí. El modo oscuro solo cambia estas variables. */
+:root {
+  color-scheme: light dark; /* los controles del navegador (fecha, select) también cambian */
+
+  --fondo: #f4f5f7;
+  --superficie: #ffffff;     /* tarjetas, cabecera, formulario */
+  --superficie-2: #eef1f6;   /* fondos secundarios, botones suaves */
+  --linea: #dde1e8;          /* bordes */
+  --texto: #1f2430;
+  --texto-suave: #5f6675;
+  --texto-tenue: #8a909c;
+
+  --primario: #3b6fd8;
+  --primario-hover: #2f5cc0;
+  --primario-suave: #eaf0fc;
+
+  --rojo: #d63939;
+  --rojo-texto: #b02a2a;
+  --rojo-fondo: #fdecec;
+  --verde: #2e9e5b;
+  --amarillo: #d4a017;
+  --naranja: #e0912b;
+
+  --sombra: 0 1px 2px rgba(20, 30, 60, 0.06), 0 3px 10px rgba(20, 30, 60, 0.06);
+  --radio: 14px;
+  --tactil: 44px; /* tamaño mínimo cómodo para el dedo */
+}
+
+/* Modo oscuro automático si el sistema lo tiene activado */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --fondo: #12151c;
+    --superficie: #1b1f29;
+    --superficie-2: #252a37;
+    --linea: #2f3543;
+    --texto: #e6e9ef;
+    --texto-suave: #a7afbf;
+    --texto-tenue: #7d8597;
+
+    --primario: #5b8cf0;
+    --primario-hover: #739df3;
+    --primario-suave: #22304f;
+
+    --rojo: #f05252;
+    --rojo-texto: #ff8f8f;
+    --rojo-fondo: #3a1f23;
+    --verde: #3fbf75;
+
+    --sombra: 0 1px 2px rgba(0, 0, 0, 0.4), 0 3px 10px rgba(0, 0, 0, 0.25);
+  }
+}
+
+/* --- Base --- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box; /* el ancho incluye padding y borde: evita desbordes */
+}
+
+/* Si damos display a un elemento, el atributo hidden dejaría de ocultarlo.
+   Esta regla garantiza que hidden siempre oculte (app.js lo usa mucho). */
+[hidden] {
+  display: none !important;
+}
+
 body {
-  font-family: system-ui, sans-serif;
-  background: #f4f5f7;
-  color: #222;
   margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.45;
+  background: var(--fondo);
+  color: var(--texto);
 }
 
 main {
-  max-width: 700px;
-  margin: 40px auto;
-  padding: 0 16px;
+  max-width: 1100px;
+  margin: 0 auto;
+  /* abajo dejamos sitio para la barra de pestañas del móvil (y la zona segura del iPhone) */
+  padding: 16px 16px calc(96px + env(safe-area-inset-bottom));
 }
 
-/* Formulario: los campos en una fila que se adapta al ancho */
-#form-tarea {
+/* Contorno visible al navegar con teclado */
+:focus-visible {
+  outline: 3px solid var(--primario);
+  outline-offset: 2px;
+}
+
+/* --- Botones --- */
+
+button {
+  min-height: var(--tactil);
+  padding: 0 18px;
+  border: none;
+  border-radius: 10px;
+  background: var(--primario);
+  color: white;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+button:hover {
+  background: var(--primario-hover);
+}
+
+.secundario {
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+
+.secundario:hover {
+  background: var(--linea);
+}
+
+/* --- Cabecera --- */
+
+.cabecera {
+  position: sticky; /* se queda arriba al hacer scroll */
+  top: 0;
+  z-index: 10;
+  background: var(--superficie);
+  border-bottom: 1px solid var(--linea);
+  box-shadow: var(--sombra);
+}
+
+.cabecera-interior {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 10px 16px;
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 24px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Cuadrado azul con el ✓: hace de logo */
+.logo {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primario), #6a5ae0);
+  color: white;
+  font-size: 1.3rem;
+  font-weight: 800;
+  box-shadow: 0 3px 8px rgba(59, 111, 216, 0.35);
+}
+
+/* Título: fuente "display" del sistema, muy gruesa y apretada, para que destaque */
+h1 {
+  margin: 0;
+  font-family: "Segoe UI Variable Display", "SF Pro Display", ui-rounded, system-ui, sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* "Día" en el color principal */
+h1 span {
+  color: var(--primario);
+}
+
+.subtitulo {
+  margin: 3px 0 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--texto-tenue);
+}
+
+/* --- Pestañas ---
+   Móvil: barra fija abajo, para usarla con el pulgar. */
+
+.pestanas {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: var(--superficie);
+  border-top: 1px solid var(--linea);
+  padding-bottom: env(safe-area-inset-bottom);
+  box-shadow: 0 -3px 10px rgba(20, 30, 60, 0.06);
+}
+
+.pestana {
+  min-height: 60px;
+  padding: 6px 4px;
+  border-radius: 0;
+  background: none;
+  color: var(--texto-suave);
+  font-size: 0.82rem;
+  line-height: 1.2;
+  /* rayita superior: transparente salvo en la pestaña activa */
+  border-top: 3px solid transparent;
+}
+
+.pestana:hover {
+  background: var(--superficie-2);
+}
+
+.pestana.activa {
+  color: var(--primario);
+  border-top-color: var(--primario);
+}
+
+/* --- Formulario --- */
+
+/* Móvil: dos columnas estrechas. El título y el botón ocupan la fila entera;
+   fecha + asignatura y dificultad + horas van de dos en dos para que ocupe menos. */
+#form-tarea {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* minmax(0, ...) evita que un campo ensanche la columna */
+  gap: 10px;
+  padding: 16px;
+  margin-bottom: 20px;
+  background: var(--superficie);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  scroll-margin-top: 80px; /* al subir aquí con "Editar", que no quede tapado por la cabecera */
+}
+
+/* Título del formulario, puesto desde CSS: cambia al editar */
+#form-tarea::before {
+  content: "Nueva tarea";
+  grid-column: 1 / -1;
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+#form-tarea.editando::before {
+  content: "Editando tarea";
+  color: var(--naranja);
 }
 
 #form-tarea input,
 #form-tarea select {
-  flex: 1 1 150px;
-  padding: 8px;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tactil);
+  padding: 8px 12px;
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit; /* 16px: así el iPhone no hace zoom al tocar el campo */
 }
 
-button {
-  padding: 8px 14px;
-  border: none;
-  border-radius: 6px;
-  background: #3b6fd8;
-  color: white;
-  cursor: pointer;
+#titulo,
+#boton-guardar {
+  grid-column: 1 / -1;
 }
 
-/* Pestañas para cambiar de vista */
-.pestanas {
-  display: flex;
-  gap: 4px;
-  margin-bottom: 16px;
-  border-bottom: 2px solid #ddd;
+/* Al editar, "Guardar cambios" y "Cancelar" comparten la fila */
+#form-tarea.editando #boton-guardar {
+  grid-column: auto;
 }
 
-.pestana {
-  background: none;
-  color: #555;
-  border-radius: 6px 6px 0 0;
+#form-tarea input:focus,
+#form-tarea select:focus {
+  border-color: var(--primario);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--primario-suave);
 }
 
-.pestana.activa {
-  background: #3b6fd8;
-  color: white;
+/* Formulario en modo edición: bordes naranjas para que se note */
+#form-tarea.editando {
+  box-shadow: 0 0 0 2px var(--naranja), var(--sombra);
 }
 
-/* Secciones de la vista "Hoy / Esta semana" */
+#form-tarea.editando input,
+#form-tarea.editando select {
+  border-color: var(--naranja);
+}
+
+/* --- Secciones de "Hoy / Esta semana" --- */
+
 .seccion h2,
 .seccion summary {
-  font-size: 1.05em;
-  margin: 20px 0 8px;
-  color: #333;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--tactil);
+  margin: 14px 0 4px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--texto);
+}
+
+.seccion:first-child h2,
+.seccion:first-child summary {
+  margin-top: 0;
 }
 
 .seccion summary {
   cursor: pointer;
-  font-weight: bold;
+  list-style: none; /* quitamos el triángulo por defecto... */
+}
+
+.seccion summary::-webkit-details-marker {
+  display: none;
+}
+
+/* ...y ponemos uno propio que gira al abrir */
+.seccion summary::before {
+  content: "▸";
+  color: var(--texto-tenue);
+  transition: transform 0.15s;
+}
+
+.seccion[open] summary::before {
+  transform: rotate(90deg);
 }
 
 .seccion-atrasadas h2 {
-  color: #b02a2a;
+  color: var(--rojo-texto);
 }
 
-/* Listas de tareas (en las dos vistas) */
+/* Horas en la cabecera de cada sección */
+.horas-seccion {
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+
+/* --- Tarjetas de tarea --- */
+
 .lista {
   list-style: none;
   padding: 0;
   margin: 0;
 }
 
+/* Móvil: casilla a la izquierda, texto arriba y botones debajo a la derecha.
+   La franja de color de la izquierda es una sombra interior (--franja). */
 .tarea {
-  display: flex;
+  --franja: var(--primario);
+  display: grid;
+  grid-template-columns: var(--tactil) 1fr auto auto;
+  grid-template-areas:
+    "check info   info   info"
+    "check .      editar borrar";
   align-items: center;
-  gap: 12px;
-  background: white;
-  padding: 10px 12px;
-  margin-bottom: 8px;
-  border-radius: 6px;
-  border-left: 4px solid #3b6fd8;
+  column-gap: 8px;
+  row-gap: 4px;
+  padding: 8px 10px 8px 6px;
+  margin-bottom: 10px;
+  background: var(--superficie);
+  border-radius: var(--radio);
+  box-shadow: inset 4px 0 0 var(--franja), var(--sombra);
+}
+
+.tarea input[type="checkbox"] {
+  grid-area: check;
+  align-self: start;
 }
 
 .tarea .info {
-  flex: 1;
+  grid-area: info;
+  min-width: 0; /* deja que los títulos largos salten de línea sin ensanchar */
+  overflow-wrap: anywhere;
+}
+
+.tarea .editar {
+  grid-area: editar;
+}
+
+.tarea .borrar {
+  grid-area: borrar;
+}
+
+.tarea .titulo {
+  font-weight: 600;
 }
 
 .tarea .detalles {
-  font-size: 0.85em;
-  color: #666;
+  font-size: 0.85rem;
+  color: var(--texto-suave);
 }
 
-.tarea .borrar,
-.secundario {
-  background: #888;
+/* Botones Editar y Borrar: discretos, con borde, pero de tamaño táctil */
+.tarea .editar,
+.tarea .borrar {
+  padding: 0 14px;
+  background: transparent;
+  border: 1px solid var(--linea);
+  font-size: 0.85rem;
+  font-weight: 600;
 }
 
-/* Formulario en modo edición: borde naranja para que se note */
-#form-tarea.editando input,
-#form-tarea.editando select {
-  border-color: #e0912b;
+.tarea .editar {
+  color: var(--primario);
 }
 
-/* Tarea que se está editando ahora mismo */
-.tarea.en-edicion {
-  outline: 2px solid #e0912b;
+.tarea .borrar {
+  color: var(--texto-suave);
 }
 
-/* Dificultad: 5 puntos, los rellenos con el color de su nivel */
-.dificultad {
-  letter-spacing: 1px;
-  margin-left: 6px;
+.tarea .editar:hover {
+  background: var(--primario-suave);
 }
 
-.dificultad.facil { color: #2e9e5b; }
-.dificultad.media { color: #d4a017; }
-.dificultad.dificil { color: #d63939; }
-
-.dificultad .apagado {
-  color: #ccc;
+.tarea .borrar:hover {
+  background: var(--rojo-fondo);
+  color: var(--rojo-texto);
 }
 
-/* Horas en la cabecera de cada sección */
-.horas-seccion {
-  font-weight: normal;
-  color: #666;
+/* Casilla de completar propia: zona táctil de 44px con un cuadrado de 26px dibujado en SVG */
+.tarea input[type="checkbox"] {
+  appearance: none;
+  width: var(--tactil);
+  height: var(--tactil);
+  margin: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  background: center / 26px no-repeat
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect x='1.5' y='1.5' width='23' height='23' rx='7' fill='none' stroke='%239aa3b5' stroke-width='2'/%3E%3C/svg%3E");
 }
 
-/* Tarea completada: tachada y en gris */
+.tarea input[type="checkbox"]:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 26'%3E%3Crect width='26' height='26' rx='7' fill='%232e9e5b'/%3E%3Cpath d='M7 13.5l4 4 8-9' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Tarea completada: atenuada, tachada y en verde */
 .tarea.completada {
-  border-left-color: #2e9e5b;
+  --franja: var(--verde);
   opacity: 0.6;
 }
 
 .tarea.completada .titulo {
   text-decoration: line-through;
-  color: #2e9e5b;
+  color: var(--verde);
 }
 
-/* Tarea atrasada: fecha pasada y sin completar, resaltada en rojo */
+/* Tarea atrasada: fecha pasada y sin completar, en rojo */
 .tarea.atrasada {
-  border-left-color: #d63939;
-  background: #fdecec;
+  --franja: var(--rojo);
+  background: var(--rojo-fondo);
 }
 
 .tarea.atrasada .titulo,
 .tarea.atrasada .detalles {
-  color: #b02a2a;
+  color: var(--rojo-texto);
+}
+
+/* Tarea que se está editando ahora mismo */
+.tarea.en-edicion {
+  outline: 2px solid var(--naranja);
+}
+
+/* Dificultad: 5 puntos, los rellenos con el color de su nivel */
+.dificultad {
+  margin-left: 6px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.dificultad.facil { color: var(--verde); }
+.dificultad.media { color: var(--amarillo); }
+.dificultad.dificil { color: var(--rojo); }
+
+.dificultad .apagado {
+  color: var(--linea);
+}
+
+/* --- Estados vacíos --- */
+
+.mensaje {
+  margin: 8px 0;
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--texto-suave);
+  background: var(--superficie);
+  border: 2px dashed var(--linea);
+  border-radius: var(--radio);
+}
+
+/* Un icono grande encima del texto */
+.mensaje::before {
+  display: block;
+  font-size: 2.2rem;
+  margin-bottom: 8px;
+}
+
+#nada-pendiente::before { content: "🎉"; }
+#vacio::before { content: "📝"; }
+
+/* El del panel del día es más pequeño y sin icono */
+#panel-vacio {
+  padding: 16px;
 }
 
 /* --- Calendario --- */
@@ -163,47 +514,73 @@ button {
 .cal-cabecera {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   margin-bottom: 12px;
 }
 
 .cal-cabecera h2 {
   flex: 1;
   margin: 0;
-  font-size: 1.2em;
+  font-size: 1.2rem;
+  font-weight: 700;
 }
 
-/* Cuadrícula de 7 columnas iguales (lunes a domingo) */
+/* Flechas ‹ › cuadradas, del tamaño del dedo */
+#mes-anterior,
+#mes-siguiente {
+  width: var(--tactil);
+  padding: 0;
+  font-size: 1.4rem;
+}
+
+#mes-anterior,
+#mes-siguiente,
+#mes-hoy {
+  background: var(--superficie);
+  color: var(--texto);
+  box-shadow: var(--sombra);
+}
+
+#mes-anterior:hover,
+#mes-siguiente:hover,
+#mes-hoy:hover {
+  background: var(--superficie-2);
+}
+
+/* Cuadrícula de 7 columnas iguales (lunes a domingo).
+   minmax(0, 1fr) impide que un texto largo ensanche una columna y cause scroll lateral. */
 .cal-grid {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
 
 .cal-dias-semana div {
   text-align: center;
-  font-size: 0.8em;
-  font-weight: bold;
-  color: #666;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--texto-tenue);
   padding-bottom: 4px;
 }
 
 .cal-dia {
-  min-height: 80px;
-  min-width: 0; /* deja que el texto largo se recorte en vez de ensanchar la columna */
-  background: white;
-  border: 2px solid transparent;
-  border-radius: 6px;
+  min-height: 56px; /* móvil */
+  min-width: 0;
   padding: 4px;
+  background: var(--superficie);
+  border: 2px solid transparent;
+  border-radius: 10px;
+  box-shadow: var(--sombra);
   cursor: pointer;
 }
 
 .cal-dia:hover {
-  border-color: #c8d6f5;
+  border-color: var(--primario-suave);
 }
 
 .cal-dia.vacio {
   background: transparent;
+  box-shadow: none;
   cursor: default;
 }
 
@@ -213,52 +590,50 @@ button {
 
 /* Hoy destacado con borde y número en azul */
 .cal-dia.hoy {
-  border-color: #3b6fd8;
+  border-color: var(--primario);
 }
 
 .cal-dia.hoy .cal-numero {
-  color: #3b6fd8;
-  font-weight: bold;
+  color: var(--primario);
+  font-weight: 800;
 }
 
 .cal-dia.seleccionado {
-  background: #eaf0fc;
+  background: var(--primario-suave);
 }
 
 .cal-numero {
-  font-size: 0.85em;
-  margin-bottom: 2px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 3px;
 }
 
-/* Etiqueta de una tarea dentro de la casilla.
-   --color lo pone app.js según la asignatura. */
+/* Etiqueta de una tarea dentro de la casilla (--color lo pone app.js según la asignatura).
+   En móvil no cabe el texto: se ve como una barrita de color.
+   El detalle completo está en el panel del día. */
 .cal-tarea {
-  font-size: 0.75em;
-  color: white;
+  height: 5px;
+  margin-bottom: 3px;
+  border-radius: 3px;
   background: var(--color, #888);
-  border-radius: 4px;
-  padding: 1px 4px;
-  margin-bottom: 2px;
-  /* Título corto: una sola línea con "..." si no cabe */
-  white-space: nowrap;
+  font-size: 0; /* oculta el texto en móvil */
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .cal-tarea.completada {
-  opacity: 0.45;
+  opacity: 0.4;
   text-decoration: line-through;
 }
 
 .cal-tarea.atrasada {
-  background: #fdecec;
-  color: #b02a2a;
-  border: 1px solid #d63939;
+  background: var(--rojo);
 }
 
 .cal-mas {
-  font-size: 0.75em;
-  color: #666;
+  font-size: 0.65rem;
+  color: var(--texto-suave);
+  white-space: nowrap;
+  overflow: hidden;
 }
 
 #panel-dia {
@@ -266,39 +641,169 @@ button {
 }
 
 #panel-dia h3 {
-  margin: 0 0 8px;
-  font-size: 1em;
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+#panel-dia h3::first-letter {
+  text-transform: uppercase; /* "martes..." → "Martes..." */
 }
 
 /* --- Apartado "Datos" (copia de seguridad) --- */
 
 #datos {
-  margin-top: 40px;
-  padding-top: 12px;
-  border-top: 1px solid #ddd;
-  font-size: 0.9em;
+  margin-top: 32px;
+  padding: 0 16px;
+  background: var(--superficie);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  font-size: 0.9rem;
 }
 
 #datos summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--tactil);
   cursor: pointer;
-  color: #666;
+  font-weight: 600;
+  color: var(--texto-suave);
+}
+
+#datos[open] {
+  padding-bottom: 16px;
+}
+
+#datos .nota {
+  margin: 0 0 12px;
+  color: var(--texto-suave);
 }
 
 #datos button {
-  background: #888;
-  margin-right: 6px;
+  margin: 0 6px 6px 0;
+  background: var(--superficie-2);
+  color: var(--texto);
+}
+
+#datos button:hover {
+  background: var(--linea);
 }
 
 /* Mensaje tras importar: verde si ha ido bien, rojo si hay error */
+#mensaje-datos {
+  margin: 8px 0 0;
+}
+
 #mensaje-datos.ok {
-  color: #2e9e5b;
+  color: var(--verde);
 }
 
 #mensaje-datos.error {
-  color: #b02a2a;
+  color: var(--rojo-texto);
 }
 
-/* Mensajes como "No hay tareas" o "Nada pendiente" */
-.mensaje {
-  color: #888;
+/* =========================================================
+   Pantallas medianas (tablet y móvil en horizontal)
+   ========================================================= */
+@media (min-width: 600px) {
+  /* Tarea en una sola fila: casilla, texto, Editar, Borrar */
+  .tarea {
+    grid-template-areas: "check info editar borrar";
+  }
+
+  .tarea input[type="checkbox"] {
+    align-self: center;
+  }
+
+  /* El calendario ya tiene sitio para mostrar los títulos */
+  .cal-dia {
+    min-height: 92px;
+  }
+
+  .cal-tarea {
+    height: auto;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    color: white;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .cal-tarea.atrasada {
+    background: var(--rojo-fondo);
+    color: var(--rojo-texto);
+    box-shadow: inset 0 0 0 1px var(--rojo);
+  }
+
+  .cal-mas {
+    font-size: 0.72rem;
+  }
+}
+
+/* =========================================================
+   Pantallas grandes (ordenador)
+   ========================================================= */
+@media (min-width: 900px) {
+  /* Las pestañas suben a la cabecera, como un selector */
+  .pestanas {
+    position: static;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--superficie-2);
+    border: none;
+    border-radius: 12px;
+    box-shadow: none;
+  }
+
+  .pestana {
+    min-height: 40px;
+    padding: 0 16px;
+    border-top: none;
+    border-radius: 9px;
+    font-size: 0.92rem;
+  }
+
+  .pestana.activa {
+    background: var(--superficie);
+    color: var(--primario);
+    box-shadow: var(--sombra);
+  }
+
+  .pestana.activa:hover {
+    background: var(--superficie);
+  }
+
+  /* Dos columnas: a la izquierda el formulario y "Datos"; a la derecha la vista */
+  main {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 24px;
+    align-items: start;
+    padding: 24px 24px 40px;
+  }
+
+  #form-tarea {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 0;
+  }
+
+  .vista {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    min-width: 0;
+  }
+
+  #datos {
+    grid-column: 1;
+    grid-row: 2;
+    margin-top: 16px;
+  }
+
+  .cal-dia {
+    min-height: 100px;
+  }
 }
