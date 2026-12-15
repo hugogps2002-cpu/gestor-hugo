@@ -276,6 +276,20 @@ h1 span {
   grid-column: auto;
 }
 
+/* Campo de fecha en iPhone: Safari le pone su propio estilo y un ancho mínimo
+   que no respeta la columna, y se mete debajo del campo de al lado.
+   Quitando el estilo nativo (appearance: none) se ajusta al ancho como los demás. */
+#form-tarea input[type="date"] {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
+}
+
+/* En iPhone la fecha elegida sale centrada: la alineamos a la izquierda como el resto */
+#form-tarea input[type="date"]::-webkit-date-and-time-value {
+  text-align: left;
+}
+
 #form-tarea input:focus,
 #form-tarea select:focus {
   border-color: var(--primario);

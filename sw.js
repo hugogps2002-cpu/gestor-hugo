@@ -4,7 +4,7 @@
 
 // Versión de la caché. Súbela (v2, v3...) si añades, quitas o renombras archivos de la lista.
 // Al cambiarla, el navegador instala este service worker de nuevo y borra la caché vieja.
-const CACHE = "al-dia-v1";
+const CACHE = "al-dia-v2";
 
 // Archivos de la app (rutas relativas: la web vive en una subcarpeta de GitHub Pages)
 const ARCHIVOS = [
@@ -16,6 +16,8 @@ const ARCHIVOS = [
   "icons/icon-180.png",
   "icons/icon-192.png",
   "icons/icon-512.png",
+  "icons/favicon.ico",
+  "icons/icono.svg",
 ];
 
 // Al instalarse: descarga y guarda todos los archivos
