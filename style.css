@@ -20,7 +20,8 @@ main {
   margin-bottom: 24px;
 }
 
-#form-tarea input {
+#form-tarea input,
+#form-tarea select {
   flex: 1 1 150px;
   padding: 8px;
   border: 1px solid #ccc;
@@ -99,8 +100,40 @@ button {
   color: #666;
 }
 
-.tarea .borrar {
+.tarea .borrar,
+.secundario {
   background: #888;
+}
+
+/* Formulario en modo edición: borde naranja para que se note */
+#form-tarea.editando input,
+#form-tarea.editando select {
+  border-color: #e0912b;
+}
+
+/* Tarea que se está editando ahora mismo */
+.tarea.en-edicion {
+  outline: 2px solid #e0912b;
+}
+
+/* Dificultad: 5 puntos, los rellenos con el color de su nivel */
+.dificultad {
+  letter-spacing: 1px;
+  margin-left: 6px;
+}
+
+.dificultad.facil { color: #2e9e5b; }
+.dificultad.media { color: #d4a017; }
+.dificultad.dificil { color: #d63939; }
+
+.dificultad .apagado {
+  color: #ccc;
+}
+
+/* Horas en la cabecera de cada sección */
+.horas-seccion {
+  font-weight: normal;
+  color: #666;
 }
 
 /* Tarea completada: tachada y en gris */

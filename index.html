@@ -15,7 +15,19 @@
       <input type="text" id="titulo" placeholder="Título de la tarea" required>
       <input type="date" id="fecha" required>
       <input type="text" id="asignatura" placeholder="Asignatura" required>
-      <button type="submit">Añadir</button>
+      <!-- Campos opcionales: dificultad (1-5) y tiempo estimado en horas -->
+      <select id="dificultad" aria-label="Dificultad">
+        <option value="">Dificultad (opcional)</option>
+        <option value="1">1 · Fácil</option>
+        <option value="2">2 · Asequible</option>
+        <option value="3">3 · Normal</option>
+        <option value="4">4 · Difícil</option>
+        <option value="5">5 · Muy difícil</option>
+      </select>
+      <input type="number" id="horas" placeholder="Horas (opcional)" min="0.5" step="0.5">
+      <button type="submit" id="boton-guardar">Añadir</button>
+      <!-- Solo se ve mientras se edita una tarea -->
+      <button type="button" id="boton-cancelar" class="secundario" hidden>Cancelar</button>
     </form>
 
     <!-- Pestañas para cambiar de vista. data-vista indica qué sección muestran -->

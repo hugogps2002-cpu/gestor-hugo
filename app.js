@@ -6,6 +6,10 @@ const form = document.getElementById("form-tarea");
 const inputTitulo = document.getElementById("titulo");
 const inputFecha = document.getElementById("fecha");
 const inputAsignatura = document.getElementById("asignatura");
+const inputDificultad = document.getElementById("dificultad");
+const inputHoras = document.getElementById("horas");
+const botonGuardar = document.getElementById("boton-guardar");
+const botonCancelar = document.getElementById("boton-cancelar");
 const lista = document.getElementById("lista-tareas");
 const mensajeVacio = document.getElementById("vacio");
 const contenedorSecciones = document.getElementById("secciones");
@@ -28,8 +32,12 @@ const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "
 const MAX_TAREAS_CASILLA = 3;
 
 // Array con todas las tareas. Cada tarea es:
-// { id, titulo, fecha: "AAAA-MM-DD", asignatura, completada }
+// { id, titulo, fecha: "AAAA-MM-DD", asignatura, completada,
+//   dificultad: 1-5 o null, horas: número o null }
 let tareas = cargar();
+
+// Id de la tarea que se está editando, o null si el formulario está en modo "crear"
+let idEditando = null;
 
 // ¿Está desplegada la sección "Más adelante"? Empieza plegada.
 let plegadaAbierta = false;
@@ -49,7 +57,15 @@ function guardar() {
 // Recupera las tareas guardadas (o un array vacío si no hay nada)
 function cargar() {
   const texto = localStorage.getItem(CLAVE);
-  return texto ? JSON.parse(texto) : [];
+  const guardadas = texto ? JSON.parse(texto) : [];
+  // Las tareas creadas antes del paso 4 no tienen dificultad ni horas:
+  // les ponemos null para que el resto del código no tenga que preocuparse.
+  // (?? usa el valor de la derecha solo si el de la izquierda no existe)
+  for (const t of guardadas) {
+    t.dificultad = t.dificultad ?? null;
+    t.horas = t.horas ?? null;
+  }
+  return guardadas;
 }
 
 // --- Fechas ---
@@ -93,14 +109,45 @@ function estaAtrasada(tarea) {
   return !tarea.completada && tarea.fecha < hoy();
 }
 
-// --- Dibujar una tarea (lo usan las dos vistas) ---
+// --- Dificultad y horas ---
 
-// Crea el <li> de una tarea con su casilla, sus datos y el botón de borrar
+// Texto de las horas: 2 → "2 h", 1.5 → "1.5 h"
+function textoHoras(horas) {
+  return `${horas} h`;
+}
+
+// Crea los 5 puntos de dificultad (por ejemplo ●●●○○), con color según el nivel:
+// 1-2 verde (fácil), 3 amarillo (media), 4-5 rojo (difícil)
+function crearDificultad(nivel) {
+  const span = document.createElement("span");
+  span.className = "dificultad";
+  if (nivel <= 2) span.classList.add("facil");
+  else if (nivel === 3) span.classList.add("media");
+  else span.classList.add("dificil");
+  span.title = `Dificultad ${nivel} de 5`;
+
+  span.append("●".repeat(nivel)); // puntos rellenos
+  const apagados = document.createElement("span");
+  apagados.className = "apagado";
+  apagados.textContent = "●".repeat(5 - nivel); // puntos vacíos, en gris
+  span.append(apagados);
+  return span;
+}
+
+// Suma las horas de una lista de tareas (las que no tienen horas no cuentan)
+function sumarHoras(lista) {
+  return lista.reduce((total, t) => total + (t.horas ?? 0), 0);
+}
+
+// --- Dibujar una tarea (lo usan todas las vistas) ---
+
+// Crea el <li> de una tarea con su casilla, sus datos y los botones de editar y borrar
 function crearElementoTarea(tarea) {
   const li = document.createElement("li");
   li.className = "tarea";
   if (tarea.completada) li.classList.add("completada");
   if (estaAtrasada(tarea)) li.classList.add("atrasada");
+  if (tarea.id === idEditando) li.classList.add("en-edicion");
 
   // Casilla para marcar como completada
   const check = document.createElement("input");
@@ -116,8 +163,19 @@ function crearElementoTarea(tarea) {
   titulo.textContent = tarea.titulo;
   const detalles = document.createElement("div");
   detalles.className = "detalles";
-  detalles.textContent = `${tarea.asignatura} · ${tarea.fecha}`;
+  // Las horas solo aparecen si la tarea las tiene
+  let textoDetalles = `${tarea.asignatura} · ${tarea.fecha}`;
+  if (tarea.horas !== null) textoDetalles += ` · ${textoHoras(tarea.horas)}`;
+  detalles.textContent = textoDetalles;
+  // Los puntos de dificultad, al final de los detalles y solo si la tiene
+  if (tarea.dificultad !== null) detalles.append(crearDificultad(tarea.dificultad));
   info.append(titulo, detalles);
+
+  // Botón para editar: carga la tarea en el formulario de arriba
+  const botonEditar = document.createElement("button");
+  botonEditar.className = "editar";
+  botonEditar.textContent = "Editar";
+  botonEditar.addEventListener("click", () => empezarEdicion(tarea.id));
 
   // Botón para borrar
   const botonBorrar = document.createElement("button");
@@ -125,7 +183,7 @@ function crearElementoTarea(tarea) {
   botonBorrar.textContent = "Borrar";
   botonBorrar.addEventListener("click", () => borrarTarea(tarea.id));
 
-  li.append(check, info, botonBorrar);
+  li.append(check, info, botonEditar, botonBorrar);
   return li;
 }
 
@@ -172,6 +230,15 @@ function crearSeccion(titulo, tareasSeccion, claseExtra, plegada) {
 
   const cabecera = document.createElement(plegada ? "summary" : "h2");
   cabecera.textContent = `${titulo} (${tareasSeccion.length})`;
+
+  // Total de horas estimadas de la sección, solo si alguna tarea tiene horas
+  const horas = sumarHoras(tareasSeccion);
+  if (horas > 0) {
+    const spanHoras = document.createElement("span");
+    spanHoras.className = "horas-seccion";
+    spanHoras.textContent = ` · ${textoHoras(horas)}`;
+    cabecera.append(spanHoras);
+  }
 
   const ul = document.createElement("ul");
   ul.className = "lista";
@@ -364,14 +431,21 @@ for (const pestana of pestanas) {
 // --- Acciones ---
 // Cada acción cambia el array, lo guarda y vuelve a pintar.
 
-function crearTarea(titulo, fecha, asignatura) {
+// "datos" trae { titulo, fecha, asignatura, dificultad, horas } leídos del formulario
+function crearTarea(datos) {
   tareas.push({
     id: Date.now(), // número único basado en la hora actual
-    titulo,
-    fecha,
-    asignatura,
+    ...datos, // copia aquí todos los campos de "datos"
     completada: false,
   });
+  guardar();
+  pintar();
+}
+
+// Sustituye los datos de una tarea existente (se mantienen su id y si está completada)
+function editarTarea(id, datos) {
+  const tarea = tareas.find((t) => t.id === id);
+  Object.assign(tarea, datos); // copia los campos de "datos" encima de la tarea
   guardar();
   pintar();
 }
@@ -384,19 +458,70 @@ function alternarCompletada(id) {
 }
 
 function borrarTarea(id) {
+  // Si borramos la tarea que se estaba editando, el formulario vuelve a modo "crear"
+  if (id === idEditando) salirDeEdicion();
   tareas = tareas.filter((t) => t.id !== id);
   guardar();
   pintar();
 }
 
-// Al enviar el formulario: evitamos que la página se recargue y creamos la tarea
+// --- Formulario: crear y editar ---
+
+// Lee los campos del formulario. Los opcionales vacíos se guardan como null.
+function leerFormulario() {
+  return {
+    titulo: inputTitulo.value.trim(),
+    fecha: inputFecha.value,
+    asignatura: inputAsignatura.value.trim(),
+    dificultad: inputDificultad.value === "" ? null : Number(inputDificultad.value),
+    horas: inputHoras.value === "" ? null : Number(inputHoras.value),
+  };
+}
+
+// Rellena el formulario con los datos de una tarea y lo pone en modo edición
+function empezarEdicion(id) {
+  const tarea = tareas.find((t) => t.id === id);
+  idEditando = id;
+  inputTitulo.value = tarea.titulo;
+  inputFecha.value = tarea.fecha;
+  inputAsignatura.value = tarea.asignatura;
+  inputDificultad.value = tarea.dificultad ?? ""; // null → opción vacía
+  inputHoras.value = tarea.horas ?? "";
+  botonGuardar.textContent = "Guardar cambios";
+  botonCancelar.hidden = false;
+  form.classList.add("editando");
+  pintar(); // para marcar la tarea que se está editando
+  // Subimos al formulario (puede estar fuera de la pantalla) y ponemos el cursor en el título
+  form.scrollIntoView({ behavior: "smooth" });
+  inputTitulo.focus({ preventScroll: true });
+}
+
+// Vacía el formulario y lo devuelve al modo "crear"
+function salirDeEdicion() {
+  idEditando = null;
+  form.reset();
+  botonGuardar.textContent = "Añadir";
+  botonCancelar.hidden = true;
+  form.classList.remove("editando");
+}
+
+botonCancelar.addEventListener("click", () => {
+  salirDeEdicion();
+  pintar(); // para quitar la marca de la tarea que se estaba editando
+});
+
+// Al enviar el formulario: evitamos que la página se recargue y
+// creamos una tarea nueva o guardamos los cambios, según el modo
 form.addEventListener("submit", (evento) => {
   evento.preventDefault();
-  crearTarea(
-    inputTitulo.value.trim(),
-    inputFecha.value,
-    inputAsignatura.value.trim()
-  );
+  const datos = leerFormulario();
+  if (idEditando === null) {
+    crearTarea(datos);
+  } else {
+    const id = idEditando;
+    salirDeEdicion(); // primero salimos, para que al pintar ya no salga marcada
+    editarTarea(id, datos);
+  }
   form.reset();
   inputTitulo.focus();
 });
