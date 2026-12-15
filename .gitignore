@@ -1,0 +1,12 @@
+# Copias de seguridad exportadas desde la app (contienen tus tareas reales).
+# El botón "Exportar datos" las descarga con el nombre gestor-hugo-AAAA-MM-DD.json.
+gestor-hugo-*.json
+
+# Por si alguna se renombra: la app no usa ningún .json propio,
+# así que ignoramos todos para que nunca se suba una copia por error.
+*.json
+
+# Archivos que crean Windows y macOS solos en las carpetas
+Thumbs.db
+desktop.ini
+.DS_Store
