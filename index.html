@@ -5,6 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Al Día - Planificador de estudios</title>
   <link rel="stylesheet" href="style.css">
+
+  <!-- App instalable (PWA): nombre, iconos y colores -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <!-- Color de la barra del navegador / estado: igual que la cabecera (claro y oscuro) -->
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1b1f29" media="(prefers-color-scheme: dark)">
+
+  <!-- iPhone (Safari): icono, pantalla completa al abrir desde el inicio y nombre bajo el icono -->
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Al Día">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
 </head>
 <body>
   <!-- Cabecera fija: nombre de la app y pestañas (en móvil las pestañas bajan al pie) -->

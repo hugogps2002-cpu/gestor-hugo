@@ -675,3 +675,10 @@ inputArchivo.addEventListener("change", () => {
 
 // Primer dibujado al abrir la página
 pintar();
+
+// --- App instalable (PWA) ---
+// Registramos el service worker (sw.js), que guarda los archivos para usar la app sin conexión.
+// Solo funciona en una web servida por http(s), no al abrir index.html con doble clic.
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.register("sw.js");
+}
