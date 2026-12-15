@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestor Hugo - Planificador de estudios</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Gestor Hugo</h1>
+
+    <!-- Formulario para crear una tarea nueva -->
+    <form id="form-tarea">
+      <input type="text" id="titulo" placeholder="Título de la tarea" required>
+      <input type="date" id="fecha" required>
+      <input type="text" id="asignatura" placeholder="Asignatura" required>
+      <button type="submit">Añadir</button>
+    </form>
+
+    <!-- Aquí app.js dibuja las tareas -->
+    <ul id="lista-tareas"></ul>
+    <p id="vacio">No hay tareas todavía.</p>
+  </main>
+
+  <!-- El script va al final para que el HTML ya exista cuando se ejecute -->
+  <script src="app.js"></script>
+</body>
+</html>

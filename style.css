@@ -1,0 +1,93 @@
+/* Estilos generales */
+body {
+  font-family: system-ui, sans-serif;
+  background: #f4f5f7;
+  color: #222;
+  margin: 0;
+}
+
+main {
+  max-width: 700px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+/* Formulario: los campos en una fila que se adapta al ancho */
+#form-tarea {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+#form-tarea input {
+  flex: 1 1 150px;
+  padding: 8px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background: #3b6fd8;
+  color: white;
+  cursor: pointer;
+}
+
+/* Lista de tareas */
+#lista-tareas {
+  list-style: none;
+  padding: 0;
+}
+
+.tarea {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: white;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  border-radius: 6px;
+  border-left: 4px solid #3b6fd8;
+}
+
+.tarea .info {
+  flex: 1;
+}
+
+.tarea .detalles {
+  font-size: 0.85em;
+  color: #666;
+}
+
+.tarea .borrar {
+  background: #888;
+}
+
+/* Tarea completada: tachada y en gris */
+.tarea.completada {
+  border-left-color: #2e9e5b;
+  opacity: 0.6;
+}
+
+.tarea.completada .titulo {
+  text-decoration: line-through;
+  color: #2e9e5b;
+}
+
+/* Tarea atrasada: fecha pasada y sin completar, resaltada en rojo */
+.tarea.atrasada {
+  border-left-color: #d63939;
+  background: #fdecec;
+}
+
+.tarea.atrasada .titulo,
+.tarea.atrasada .detalles {
+  color: #b02a2a;
+}
+
+#vacio {
+  color: #888;
+}
