@@ -125,6 +125,118 @@ button {
   color: #b02a2a;
 }
 
+/* --- Calendario --- */
+
+.cal-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.cal-cabecera h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 1.2em;
+}
+
+/* Cuadrícula de 7 columnas iguales (lunes a domingo) */
+.cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.cal-dias-semana div {
+  text-align: center;
+  font-size: 0.8em;
+  font-weight: bold;
+  color: #666;
+  padding-bottom: 4px;
+}
+
+.cal-dia {
+  min-height: 80px;
+  min-width: 0; /* deja que el texto largo se recorte en vez de ensanchar la columna */
+  background: white;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.cal-dia:hover {
+  border-color: #c8d6f5;
+}
+
+.cal-dia.vacio {
+  background: transparent;
+  cursor: default;
+}
+
+.cal-dia.vacio:hover {
+  border-color: transparent;
+}
+
+/* Hoy destacado con borde y número en azul */
+.cal-dia.hoy {
+  border-color: #3b6fd8;
+}
+
+.cal-dia.hoy .cal-numero {
+  color: #3b6fd8;
+  font-weight: bold;
+}
+
+.cal-dia.seleccionado {
+  background: #eaf0fc;
+}
+
+.cal-numero {
+  font-size: 0.85em;
+  margin-bottom: 2px;
+}
+
+/* Etiqueta de una tarea dentro de la casilla.
+   --color lo pone app.js según la asignatura. */
+.cal-tarea {
+  font-size: 0.75em;
+  color: white;
+  background: var(--color, #888);
+  border-radius: 4px;
+  padding: 1px 4px;
+  margin-bottom: 2px;
+  /* Título corto: una sola línea con "..." si no cabe */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cal-tarea.completada {
+  opacity: 0.45;
+  text-decoration: line-through;
+}
+
+.cal-tarea.atrasada {
+  background: #fdecec;
+  color: #b02a2a;
+  border: 1px solid #d63939;
+}
+
+.cal-mas {
+  font-size: 0.75em;
+  color: #666;
+}
+
+#panel-dia {
+  margin-top: 16px;
+}
+
+#panel-dia h3 {
+  margin: 0 0 8px;
+  font-size: 1em;
+}
+
 /* Mensajes como "No hay tareas" o "Nada pendiente" */
 .mensaje {
   color: #888;

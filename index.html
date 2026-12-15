@@ -21,6 +21,7 @@
     <!-- Pestañas para cambiar de vista. data-vista indica qué sección muestran -->
     <nav class="pestanas">
       <button type="button" class="pestana activa" data-vista="vista-semana">Hoy / Esta semana</button>
+      <button type="button" class="pestana" data-vista="vista-calendario">Calendario</button>
       <button type="button" class="pestana" data-vista="vista-todas">Todas</button>
     </nav>
 
@@ -28,6 +29,31 @@
     <section id="vista-semana" class="vista">
       <div id="secciones"></div>
       <p id="nada-pendiente" class="mensaje">Nada pendiente. ¡Bien hecho!</p>
+    </section>
+
+    <!-- Vista calendario mensual -->
+    <section id="vista-calendario" class="vista" hidden>
+      <div class="cal-cabecera">
+        <button type="button" id="mes-anterior" aria-label="Mes anterior">‹</button>
+        <h2 id="titulo-mes"></h2>
+        <button type="button" id="mes-hoy">Hoy</button>
+        <button type="button" id="mes-siguiente" aria-label="Mes siguiente">›</button>
+      </div>
+
+      <!-- Nombres de los días: la semana empieza en lunes -->
+      <div class="cal-grid cal-dias-semana">
+        <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+      </div>
+
+      <!-- Las casillas de los días las crea app.js -->
+      <div id="cal-cuadricula" class="cal-grid"></div>
+
+      <!-- Panel con todas las tareas del día pulsado -->
+      <div id="panel-dia" hidden>
+        <h3 id="panel-titulo"></h3>
+        <ul id="panel-lista" class="lista"></ul>
+        <p id="panel-vacio" class="mensaje">No hay tareas este día.</p>
+      </div>
     </section>
 
     <!-- Vista "Todas": la lista completa del paso 1, incluidas las completadas -->

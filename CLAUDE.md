@@ -15,12 +15,13 @@ Planificador de estudios web personal para Hugo, estudiante de Ingeniería Infor
 
 - **Paso 1 (hecho):** lista de tareas con título, fecha límite y asignatura; marcar como completada (tachada, otro color); borrar; persistencia en `localStorage` (clave `gestor-hugo-tareas`); tareas atrasadas (fecha pasada y sin completar) resaltadas en rojo.
 - **Paso 2 (hecho):** vista principal "Hoy / Esta semana" con las tareas pendientes agrupadas (Atrasadas, Hoy, Mañana, Resto de esta semana, Más adelante plegada), ordenadas por fecha; secciones vacías ocultas; mensaje si no hay nada pendiente. Pestaña "Todas" con la lista completa del paso 1. La semana va de lunes a domingo.
+- **Paso 3 (hecho):** pestaña "Calendario" con cuadrícula mensual (lunes a domingo), navegación mes anterior / siguiente / Hoy, día de hoy destacado, hasta 3 tareas por casilla con "+N más", y panel con la lista completa del día pulsado. El color de cada asignatura se calcula automáticamente a partir de su nombre (`colorAsignatura()`); todavía no se elige a mano.
 
 ## Estructura de app.js
 
 - Un único array `tareas` es la fuente de verdad. Cada acción sigue el patrón: cambiar el array → `guardar()` → `pintar()`.
-- `pintar()` redibuja las dos vistas (`pintarSemana()` y `pintarTodas()`); ambas usan `crearElementoTarea()`.
-- Las fechas se manejan como texto `"AAAA-MM-DD"` en hora local y se comparan directamente.
+- `pintar()` redibuja todas las vistas (`pintarSemana()`, `pintarCalendario()` y `pintarTodas()`); las listas usan `crearElementoTarea()`.
+- Las fechas se manejan como texto `"AAAA-MM-DD"` en hora local y se comparan directamente. Para pasar de Date a texto usar `aTexto()`, y de texto a Date `desdeTexto()`. Nunca `toISOString()` ni `new Date("AAAA-MM-DD")`, que usan UTC y desfasan un día.
 
 ## Cómo probarlo
 

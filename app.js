@@ -12,6 +12,20 @@ const contenedorSecciones = document.getElementById("secciones");
 const mensajeNadaPendiente = document.getElementById("nada-pendiente");
 const pestanas = document.querySelectorAll(".pestana");
 const vistas = document.querySelectorAll(".vista");
+const tituloMes = document.getElementById("titulo-mes");
+const cuadricula = document.getElementById("cal-cuadricula");
+const panelDia = document.getElementById("panel-dia");
+const panelTitulo = document.getElementById("panel-titulo");
+const panelLista = document.getElementById("panel-lista");
+const panelVacio = document.getElementById("panel-vacio");
+
+// Nombres en español (nuestros propios arrays, así no dependemos del idioma del navegador)
+const MESES = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio",
+  "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"]; // orden de getDay()
+
+// Máximo de tareas que se ven dentro de una casilla del calendario
+const MAX_TAREAS_CASILLA = 3;
 
 // Array con todas las tareas. Cada tarea es:
 // { id, titulo, fecha: "AAAA-MM-DD", asignatura, completada }
@@ -19,6 +33,11 @@ let tareas = cargar();
 
 // ¿Está desplegada la sección "Más adelante"? Empieza plegada.
 let plegadaAbierta = false;
+
+// Mes que se ve en el calendario (mes: 0 = enero ... 11 = diciembre) y día pulsado
+let anioVisible = new Date().getFullYear();
+let mesVisible = new Date().getMonth();
+let diaSeleccionado = null; // texto "AAAA-MM-DD" o null si no hay ninguno
 
 // --- Guardado en el navegador ---
 
@@ -59,6 +78,14 @@ function hoy() {
 function finDeSemana() {
   const diasHastaDomingo = (7 - new Date().getDay()) % 7;
   return dentroDeDias(diasHastaDomingo);
+}
+
+// Convierte "AAAA-MM-DD" en un Date local.
+// OJO: new Date("2026-12-15") lo interpretaría en UTC y podría dar el día anterior,
+// por eso separamos los números y usamos new Date(año, mes, día), que es hora local.
+function desdeTexto(texto) {
+  const [anio, mes, dia] = texto.split("-").map(Number);
+  return new Date(anio, mes - 1, dia);
 }
 
 // Una tarea está atrasada si su fecha ya pasó y no está completada
@@ -185,9 +212,142 @@ function pintarSemana() {
   mensajeNadaPendiente.hidden = total > 0;
 }
 
-// Redibuja las dos vistas (así siempre están al día, se vea la que se vea)
+// --- Vista "Calendario" ---
+
+// Color fijo para cada asignatura, calculado a partir de su nombre.
+// Convertimos el nombre en un número (hash) y lo usamos como tono (0-360) del color.
+// Así "Cálculo" sale siempre del mismo color sin tener que guardarlo.
+function colorAsignatura(nombre) {
+  const texto = nombre.trim().toLowerCase();
+  if (!texto) return "#888"; // sin asignatura: gris
+  let hash = 0;
+  for (const letra of texto) {
+    hash = (hash * 31 + letra.charCodeAt(0)) % 360;
+  }
+  return `hsl(${hash}, 60%, 42%)`;
+}
+
+// Devuelve las casillas del mes: un array con "AAAA-MM-DD" para cada día
+// y null para los huecos vacíos de antes y después. Su longitud es múltiplo de 7.
+function celdasDelMes(anio, mes) {
+  const celdas = [];
+  // getDay() da 0 = domingo; con (+6) % 7 pasamos a 0 = lunes ... 6 = domingo
+  const huecosAntes = (new Date(anio, mes, 1).getDay() + 6) % 7;
+  // El día 0 del mes siguiente es el último día de este mes
+  const diasDelMes = new Date(anio, mes + 1, 0).getDate();
+
+  for (let i = 0; i < huecosAntes; i++) celdas.push(null);
+  for (let dia = 1; dia <= diasDelMes; dia++) celdas.push(aTexto(new Date(anio, mes, dia)));
+  while (celdas.length % 7 !== 0) celdas.push(null); // completar la última semana
+  return celdas;
+}
+
+// Tareas de un día concreto: primero las pendientes, luego las completadas
+function tareasDelDia(fecha) {
+  return tareas
+    .filter((t) => t.fecha === fecha)
+    .sort((a, b) => a.completada - b.completada);
+}
+
+function pintarCalendario() {
+  tituloMes.textContent = `${MESES[mesVisible]} ${anioVisible}`;
+  cuadricula.innerHTML = "";
+  const fHoy = hoy();
+
+  for (const fecha of celdasDelMes(anioVisible, mesVisible)) {
+    const casilla = document.createElement("div");
+    casilla.className = "cal-dia";
+
+    // Hueco vacío (días que no son de este mes)
+    if (fecha === null) {
+      casilla.classList.add("vacio");
+      cuadricula.appendChild(casilla);
+      continue;
+    }
+
+    if (fecha === fHoy) casilla.classList.add("hoy");
+    if (fecha === diaSeleccionado) casilla.classList.add("seleccionado");
+
+    // Número del día
+    const numero = document.createElement("div");
+    numero.className = "cal-numero";
+    numero.textContent = desdeTexto(fecha).getDate();
+    casilla.appendChild(numero);
+
+    // Las primeras tareas del día, como etiquetas pequeñas
+    const delDia = tareasDelDia(fecha);
+    for (const tarea of delDia.slice(0, MAX_TAREAS_CASILLA)) {
+      const etiqueta = document.createElement("div");
+      etiqueta.className = "cal-tarea";
+      if (tarea.completada) etiqueta.classList.add("completada");
+      if (estaAtrasada(tarea)) etiqueta.classList.add("atrasada");
+      // El CSS usa esta variable para pintar la etiqueta con el color de la asignatura
+      etiqueta.style.setProperty("--color", colorAsignatura(tarea.asignatura));
+      etiqueta.textContent = tarea.titulo;
+      etiqueta.title = `${tarea.titulo} (${tarea.asignatura})`; // texto completo al pasar el ratón
+      casilla.appendChild(etiqueta);
+    }
+
+    // Si hay más de las que caben, avisamos con "+N más"
+    if (delDia.length > MAX_TAREAS_CASILLA) {
+      const mas = document.createElement("div");
+      mas.className = "cal-mas";
+      mas.textContent = `+${delDia.length - MAX_TAREAS_CASILLA} más`;
+      casilla.appendChild(mas);
+    }
+
+    casilla.addEventListener("click", () => {
+      diaSeleccionado = fecha;
+      pintarCalendario();
+    });
+
+    cuadricula.appendChild(casilla);
+  }
+
+  pintarPanelDia();
+}
+
+// Muestra debajo del calendario la lista completa de tareas del día pulsado
+function pintarPanelDia() {
+  panelDia.hidden = diaSeleccionado === null;
+  if (diaSeleccionado === null) return;
+
+  const d = desdeTexto(diaSeleccionado);
+  // Ejemplo: "martes 15 de diciembre de 2026"
+  panelTitulo.textContent =
+    `${DIAS[d.getDay()]} ${d.getDate()} de ${MESES[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`;
+
+  panelLista.innerHTML = "";
+  const delDia = tareasDelDia(diaSeleccionado);
+  for (const tarea of delDia) {
+    panelLista.appendChild(crearElementoTarea(tarea));
+  }
+  panelVacio.hidden = delDia.length > 0;
+}
+
+// Cambia el mes visible sumando "cambio" meses (-1 = anterior, +1 = siguiente).
+// new Date(año, mes, 1) ajusta solo los desbordes: el mes 12 pasa a enero del año siguiente.
+function cambiarMes(cambio) {
+  const d = new Date(anioVisible, mesVisible + cambio, 1);
+  anioVisible = d.getFullYear();
+  mesVisible = d.getMonth();
+  diaSeleccionado = null; // al cambiar de mes cerramos el panel del día
+  pintarCalendario();
+}
+
+document.getElementById("mes-anterior").addEventListener("click", () => cambiarMes(-1));
+document.getElementById("mes-siguiente").addEventListener("click", () => cambiarMes(1));
+document.getElementById("mes-hoy").addEventListener("click", () => {
+  anioVisible = new Date().getFullYear();
+  mesVisible = new Date().getMonth();
+  diaSeleccionado = hoy(); // volvemos a hoy y mostramos sus tareas
+  pintarCalendario();
+});
+
+// Redibuja todas las vistas (así siempre están al día, se vea la que se vea)
 function pintar() {
   pintarSemana();
+  pintarCalendario();
   pintarTodas();
 }
 
