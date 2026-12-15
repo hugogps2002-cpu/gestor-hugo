@@ -73,6 +73,17 @@
       <ul id="lista-tareas" class="lista"></ul>
       <p id="vacio" class="mensaje">No hay tareas todavía.</p>
     </section>
+
+    <!-- Copia de seguridad: apartado plegado y discreto al final de la página -->
+    <details id="datos">
+      <summary>Datos</summary>
+      <p class="mensaje">Guarda una copia de tus tareas en un archivo o recupérala más tarde.</p>
+      <button type="button" id="boton-exportar">Exportar datos</button>
+      <button type="button" id="boton-importar">Importar datos</button>
+      <!-- Selector de archivos oculto: lo abre el botón "Importar datos" -->
+      <input type="file" id="archivo-importar" accept=".json,application/json" hidden>
+      <p id="mensaje-datos" hidden></p>
+    </details>
   </main>
 
   <!-- El script va al final para que el HTML ya exista cuando se ejecute -->

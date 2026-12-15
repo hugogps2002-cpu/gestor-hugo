@@ -270,6 +270,34 @@ button {
   font-size: 1em;
 }
 
+/* --- Apartado "Datos" (copia de seguridad) --- */
+
+#datos {
+  margin-top: 40px;
+  padding-top: 12px;
+  border-top: 1px solid #ddd;
+  font-size: 0.9em;
+}
+
+#datos summary {
+  cursor: pointer;
+  color: #666;
+}
+
+#datos button {
+  background: #888;
+  margin-right: 6px;
+}
+
+/* Mensaje tras importar: verde si ha ido bien, rojo si hay error */
+#mensaje-datos.ok {
+  color: #2e9e5b;
+}
+
+#mensaje-datos.error {
+  color: #b02a2a;
+}
+
 /* Mensajes como "No hay tareas" o "Nada pendiente" */
 .mensaje {
   color: #888;

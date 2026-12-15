@@ -58,14 +58,18 @@ function guardar() {
 function cargar() {
   const texto = localStorage.getItem(CLAVE);
   const guardadas = texto ? JSON.parse(texto) : [];
-  // Las tareas creadas antes del paso 4 no tienen dificultad ni horas:
-  // les ponemos null para que el resto del código no tenga que preocuparse.
-  // (?? usa el valor de la derecha solo si el de la izquierda no existe)
-  for (const t of guardadas) {
+  completarCampos(guardadas);
+  return guardadas;
+}
+
+// Las tareas creadas antes del paso 4 no tienen dificultad ni horas:
+// les ponemos null para que el resto del código no tenga que preocuparse.
+// (?? usa el valor de la derecha solo si el de la izquierda no existe)
+function completarCampos(lista) {
+  for (const t of lista) {
     t.dificultad = t.dificultad ?? null;
     t.horas = t.horas ?? null;
   }
-  return guardadas;
 }
 
 // --- Fechas ---
@@ -524,6 +528,148 @@ form.addEventListener("submit", (evento) => {
   }
   form.reset();
   inputTitulo.focus();
+});
+
+// --- Copia de seguridad (exportar / importar) ---
+
+// Versión del formato del archivo. Si algún día cambia la forma de las tareas,
+// subiremos este número y sabremos cómo leer los archivos antiguos.
+const VERSION_DATOS = 1;
+
+const botonExportar = document.getElementById("boton-exportar");
+const botonImportar = document.getElementById("boton-importar");
+const inputArchivo = document.getElementById("archivo-importar");
+const mensajeDatos = document.getElementById("mensaje-datos");
+
+// "1 tarea", "3 tareas"... (singular o plural según el número)
+function contarTareas(n) {
+  return n === 1 ? "1 tarea" : `${n} tareas`;
+}
+
+// Muestra un mensaje en el apartado "Datos". tipo: "ok" (verde) o "error" (rojo)
+function mostrarMensajeDatos(texto, tipo) {
+  mensajeDatos.textContent = texto;
+  mensajeDatos.className = tipo;
+  mensajeDatos.hidden = false;
+}
+
+// Descarga un archivo .json con todas las tareas
+function exportarDatos() {
+  const copia = {
+    app: "gestor-hugo",
+    version: VERSION_DATOS,
+    exportado: hoy(),
+    tareas: tareas,
+  };
+  // null, 2 → JSON con sangría, para que se pueda leer si se abre el archivo
+  const texto = JSON.stringify(copia, null, 2);
+
+  // Creamos un "archivo en memoria" (Blob) y un enlace temporal que lo descarga
+  const archivo = new Blob([texto], { type: "application/json" });
+  const enlace = document.createElement("a");
+  enlace.href = URL.createObjectURL(archivo);
+  enlace.download = `gestor-hugo-${hoy()}.json`; // nombre del archivo descargado
+  enlace.click();
+  URL.revokeObjectURL(enlace.href); // liberamos la memoria
+
+  mostrarMensajeDatos(`Exportado: ${contarTareas(tareas.length)}.`, "ok");
+}
+
+// Comprueba que una tarea del archivo tiene el formato correcto.
+// Devuelve el texto del problema, o null si está bien.
+function problemaEnTarea(t) {
+  if (typeof t !== "object" || t === null) return "no es una tarea";
+  if (typeof t.id !== "number") return "no tiene un id válido";
+  if (typeof t.titulo !== "string" || t.titulo.trim() === "") return "no tiene título";
+  if (typeof t.fecha !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(t.fecha)) {
+    return "no tiene una fecha válida (AAAA-MM-DD)";
+  }
+  if (typeof t.asignatura !== "string") return "no tiene una asignatura válida";
+  if (typeof t.completada !== "boolean") return "no indica si está completada";
+  // Los campos opcionales pueden faltar o ser null (archivos de antes del paso 4)
+  const d = t.dificultad;
+  if (d != null && !(Number.isInteger(d) && d >= 1 && d <= 5)) {
+    return "tiene una dificultad que no es de 1 a 5";
+  }
+  const h = t.horas;
+  if (h != null && !(typeof h === "number" && h > 0)) {
+    return "tiene unas horas que no son un número mayor que 0";
+  }
+  return null;
+}
+
+// Comprueba todo el contenido del archivo.
+// Devuelve el texto del error para el usuario, o null si es válido.
+function errorEnCopia(datos) {
+  if (typeof datos !== "object" || datos === null || datos.app !== "gestor-hugo") {
+    return "Este archivo no es una copia de seguridad de Gestor Hugo.";
+  }
+  if (datos.version !== VERSION_DATOS) {
+    return `La versión del archivo (${datos.version}) no es compatible con esta aplicación.`;
+  }
+  if (!Array.isArray(datos.tareas)) {
+    return "El archivo no contiene una lista de tareas.";
+  }
+  const ids = new Set(); // para detectar ids repetidos
+  for (let i = 0; i < datos.tareas.length; i++) {
+    const t = datos.tareas[i];
+    const problema = problemaEnTarea(t);
+    if (problema) return `La tarea ${i + 1} ${problema}.`;
+    if (ids.has(t.id)) return `La tarea ${i + 1} tiene un id repetido.`;
+    ids.add(t.id);
+  }
+  return null;
+}
+
+// Lee el archivo elegido, lo valida y, si el usuario confirma, reemplaza las tareas
+async function importarDatos(archivo) {
+  const texto = await archivo.text(); // lee el contenido como texto
+
+  // 1) ¿Es JSON? JSON.parse lanza un error si no lo es, así que lo atrapamos
+  let datos;
+  try {
+    datos = JSON.parse(texto);
+  } catch {
+    mostrarMensajeDatos("El archivo no es un JSON válido. No se ha cambiado nada.", "error");
+    return;
+  }
+
+  // 2) ¿Tiene el formato esperado?
+  const error = errorEnCopia(datos);
+  if (error) {
+    mostrarMensajeDatos(`${error} No se ha cambiado nada.`, "error");
+    return;
+  }
+
+  // 3) Pedimos confirmación antes de borrar lo que hay
+  const seguir = confirm(
+    `Se reemplazarán tus tareas actuales (${contarTareas(tareas.length)}) por las del ` +
+    `archivo (${contarTareas(datos.tareas.length)}). ¿Continuar?`
+  );
+  if (!seguir) {
+    mostrarMensajeDatos("Importación cancelada. No se ha cambiado nada.", "error");
+    return;
+  }
+
+  // 4) Todo bien: reemplazamos, guardamos y pintamos
+  if (idEditando !== null) salirDeEdicion(); // la tarea que se editaba puede no existir ya
+  completarCampos(datos.tareas);
+  tareas = datos.tareas;
+  guardar();
+  pintar();
+  mostrarMensajeDatos(`Importado: ${contarTareas(tareas.length)}.`, "ok");
+}
+
+botonExportar.addEventListener("click", exportarDatos);
+
+// El botón visible abre el selector de archivos oculto
+botonImportar.addEventListener("click", () => inputArchivo.click());
+
+// Cuando el usuario elige un archivo
+inputArchivo.addEventListener("change", () => {
+  const archivo = inputArchivo.files[0];
+  inputArchivo.value = ""; // así se puede volver a elegir el mismo archivo otra vez
+  if (archivo) importarDatos(archivo);
 });
 
 // Primer dibujado al abrir la página
